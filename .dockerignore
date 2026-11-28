@@ -3,3 +3,8 @@ node_modules/
 .nyc_output/
 phantom_wallet.json
 phantom_wallet.json
+.git
+.devops/postgresql/data
+.jwt-keys
+*.key
+.env.*
