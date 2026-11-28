@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://www.anypayx.com"><img src="https://img.shields.io/badge/Anypay-Bitcoin%20%26%20Stablecoin%20Payments-00AB55?style=for-the-badge&labelColor=161C24" alt="Anypay" /></a>
-  <a href="https://www.npmjs.com/package/@anypay/server"><img src="https://img.shields.io/npm/v/%40anypay%2Fserver?style=for-the-badge&logo=npm&labelColor=161C24" alt="npm" /></a>
-  <a href="https://hub.docker.com/r/anypay/anypay"><img src="https://img.shields.io/docker/pulls/anypay/anypay?style=for-the-badge&logo=docker&labelColor=161C24" alt="Docker" /></a>
-  <a href="https://github.com/anypay/anypay/actions"><img src="https://img.shields.io/github/actions/workflow/status/anypay/anypay/build.yml?branch=main&style=for-the-badge&logo=github&labelColor=161C24" alt="Build" /></a>
-  <a href="https://codecov.io/gh/anypay/anypay"><img src="https://img.shields.io/codecov/c/github/anypay/anypay?style=for-the-badge&logo=codecov&labelColor=161C24" alt="Coverage" /></a>
+  <a href="https://www.anypayx.com"><img src="https://img.shields.io/badge/Anypay-Bitcoin%20%26%20Stablecoin%20Payments-0077C0?style=for-the-badge&labelColor=161616" alt="Anypay" /></a>
+  <a href="https://www.npmjs.com/package/@anypay/server"><img src="https://img.shields.io/npm/v/%40anypay%2Fserver?style=for-the-badge&logo=npm&labelColor=161616" alt="npm" /></a>
+  <a href="https://hub.docker.com/r/anypay/anypay"><img src="https://img.shields.io/docker/pulls/anypay/anypay?style=for-the-badge&logo=docker&labelColor=161616" alt="Docker" /></a>
+  <a href="https://github.com/anypay/anypay/actions"><img src="https://img.shields.io/github/actions/workflow/status/anypay/anypay/build.yml?branch=main&style=for-the-badge&logo=github&labelColor=161616" alt="Build" /></a>
+  <a href="https://codecov.io/gh/anypay/anypay"><img src="https://img.shields.io/codecov/c/github/anypay/anypay?style=for-the-badge&logo=codecov&labelColor=161616" alt="Coverage" /></a>
 </p>
 
 <p align="center">
@@ -248,6 +248,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ---
 
 <p align="center">
-  <a href="https://www.anypayx.com"><img src="https://raw.githubusercontent.com/anypay/anypayx.com/master/public/logo/logo_single.svg" alt="Anypay" width="56" /></a><br/>
+  <a href="https://www.anypayx.com"><img src="docs/assets/logo.svg" alt="Anypay" width="56" /></a><br/>
   <sub>Bitcoin & Stablecoin Payments For Business · <a href="https://www.anypayx.com">anypayx.com</a> · <a href="https://x.com/xanypay">@xanypay</a></sub>
 </p>
