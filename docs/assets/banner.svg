@@ -3,46 +3,39 @@
      width="1280" height="360" viewBox="0 0 1280 360" role="img"
      aria-labelledby="title desc">
   <!--
-    Anypay README hero banner (1280×360).
-    Custom for anypay/anypay - Core Invoice &amp; Payments API Server
-    No <script>. CSS @keyframes + SMIL only, so GitHub can render via:
-      <img src="docs/assets/banner.svg" alt="..." width="100%" />
+    Anypay README hero banner (v2, five-color triangle palette).
+    Repo: anypay
+    Colors: #0077C0 #F5C867 #E9574F #8D5CA7 #069354 on #161616. See brand-spec.md.
   -->
   <title id="title">Anypay Core Server — Anypay</title>
   <desc id="desc">Bitcoin &amp; Stablecoin Invoice and Payments API Platform</desc>
 
   <defs>
-    <linearGradient id="anypay-mark-a" x1="100%" x2="50%" y1="5.663%" y2="50%">
-      <stop offset="0" stop-color="#007B55"/>
-      <stop offset="1" stop-color="#00AB55"/>
-    </linearGradient>
-    <linearGradient id="anypay-mark-b" x1="50%" x2="50%" y1="0%" y2="100%">
-      <stop offset="0" stop-color="#5BE584"/>
-      <stop offset="1" stop-color="#00AB55"/>
-    </linearGradient>
     <linearGradient id="anypay-bar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#005249"/>
-      <stop offset="0.35" stop-color="#00AB55"/>
-      <stop offset="0.7" stop-color="#5BE584"/>
-      <stop offset="1" stop-color="#007B55"/>
+      <stop offset="0" stop-color="#069354"/>
+      <stop offset="0.22" stop-color="#0077C0"/>
+      <stop offset="0.44" stop-color="#F5C867"/>
+      <stop offset="0.66" stop-color="#E9574F"/>
+      <stop offset="1" stop-color="#8D5CA7"/>
     </linearGradient>
     <linearGradient id="anypay-glow" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#00AB55" stop-opacity="0.28"/>
-      <stop offset="0.55" stop-color="#00AB55" stop-opacity="0.06"/>
-      <stop offset="1" stop-color="#111111" stop-opacity="0"/>
+      <stop offset="0" stop-color="#0077C0" stop-opacity="0.28"/>
+      <stop offset="0.45" stop-color="#F5C867" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#161616" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="anypay-orb" cx="82%" cy="42%" r="42%">
-      <stop offset="0" stop-color="#00AB55" stop-opacity="0.32"/>
-      <stop offset="0.45" stop-color="#007B55" stop-opacity="0.12"/>
-      <stop offset="1" stop-color="#111111" stop-opacity="0"/>
+      <stop offset="0" stop-color="#0077C0" stop-opacity="0.28"/>
+      <stop offset="0.45" stop-color="#8D5CA7" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#161616" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="anypay-flow" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#5BE584" stop-opacity="0"/>
-      <stop offset="0.5" stop-color="#5BE584" stop-opacity="1"/>
-      <stop offset="1" stop-color="#00AB55" stop-opacity="0"/>
+      <stop offset="0" stop-color="#0077C0" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#F5C867" stop-opacity="1"/>
+      <stop offset="0.7" stop-color="#E9574F" stop-opacity="1"/>
+      <stop offset="1" stop-color="#8D5CA7" stop-opacity="0"/>
     </linearGradient>
     <pattern id="anypay-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#00AB55" stroke-opacity="0.08" stroke-width="1"/>
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#0077C0" stroke-opacity="0.10" stroke-width="1"/>
     </pattern>
     <clipPath id="anypay-frame">
       <rect x="0" y="0" width="1280" height="360" rx="16" ry="16"/>
@@ -103,72 +96,65 @@
   </defs>
 
   <g clip-path="url(#anypay-frame)">
-    <!-- Dark-first canvas -->
-    <rect width="1280" height="360" fill="#111111"/>
+    <!-- Dark canvas from the 2019 anypayinc.com marketing site (#161616) -->
+    <rect width="1280" height="360" fill="#161616"/>
     <rect width="1280" height="360" fill="url(#anypay-orb)"/>
     <rect x="720" y="-20" width="640" height="420" fill="url(#anypay-glow)"/>
 
-    <!-- Animated grid, oversized so the pan doesn't show edges -->
     <g class="ap-grid">
       <rect x="-40" y="-40" width="1360" height="440" fill="url(#anypay-grid)"/>
     </g>
 
-    <!-- Soft vignette / framing -->
     <rect x="1.5" y="1.5" width="1277" height="357" rx="14.5" ry="14.5"
-          fill="none" stroke="#212B36" stroke-width="2"/>
+          fill="none" stroke="#2E2E2E" stroke-width="2"/>
     <rect x="8" y="8" width="1264" height="344" rx="10" ry="10"
-          fill="none" stroke="#00AB55" stroke-opacity="0.22" stroke-width="1"/>
+          fill="none" stroke="#0077C0" stroke-opacity="0.28" stroke-width="1"/>
 
-    <!-- Corner ticks -->
-    <g stroke="#5BE584" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.85">
-      <path d="M24 48 V28 H44"/>
-      <path d="M1256 48 V28 H1236"/>
-      <path d="M24 312 V332 H44"/>
-      <path d="M1256 312 V332 H1236"/>
+    <!-- Corner ticks, one of each brand color (green, blue, gold, coral) + purple on the bar -->
+    <g stroke-width="2" stroke-linecap="round" fill="none" opacity="0.95">
+      <path d="M24 48 V28 H44" stroke="#069354"/>
+      <path d="M1256 48 V28 H1236" stroke="#0077C0"/>
+      <path d="M24 312 V332 H44" stroke="#E9574F"/>
+      <path d="M1256 312 V332 H1236" stroke="#F5C867"/>
     </g>
 
-    <!-- Flow paths behind typography -->
-    <g fill="none" stroke="url(#anypay-flow)" stroke-width="1.5" opacity="0.7">
+    <g fill="none" stroke="url(#anypay-flow)" stroke-width="1.5" opacity="0.75">
       <path class="ap-dash" d="M210 300 C 420 300, 520 210, 780 210 S 1100 280, 1240 220"/>
       <path class="ap-dash-slow" d="M210 318 C 400 330, 560 250, 840 260 S 1120 200, 1240 250"/>
     </g>
 
-    <!-- Logo pulse rings + official mark -->
-    <circle class="ap-ring" cx="110" cy="180" r="64" fill="none" stroke="#00AB55" stroke-width="1.5"/>
-    <circle class="ap-pulse-slow" cx="110" cy="180" r="58" fill="#00AB55" fill-opacity="0.06" stroke="#00AB55" stroke-opacity="0.25" stroke-width="1"/>
-    <g class="ap-float" transform="translate(62 132)">
-      <svg width="96" height="96" viewBox="0 0 512 512" overflow="visible">
-        <g fill="none" fill-rule="evenodd" transform="translate(14 128)">
-          <path fill="url(#anypay-mark-a)" d="m92.8065878 83.1065019c44.2888442 22.8889511 46.3079382 23.9345951 46.4006692 23.9799821.012248.008728.642121.333419 44.792743 23.152545-26.071507 48.53952-42.693165 77.265922-49.868472 86.179207-10.758587 13.369926-22.495227 23.492946-36.929824 29.333888-30.3458978 14.261953-68.070062 14.928791-97.201704-2.704011z"/>
-          <g fill="url(#anypay-mark-b)">
-            <path d="m430.310491 101.726093c-46.270793-80.9559274-94.100378-157.2284394-149.043472-45.3437359-7.516227 14.3833977-12.994566 42.3366008-25.267019 42.3366008v-.1420279c-12.272453 0-17.749057-27.9532032-25.265283-42.3366009-54.94483-111.8847034-102.774415-35.6121915-149.0452076 45.3437359-3.4821132 6.105448-6.8270943 11.9321-9.6895094 16.99601 106.037811-67.1266136 97.11034 135.666494 184 137.277897v.142028c86.891396-1.611403 77.962189-204.4045106 184-137.27965-2.860679-5.062157-6.20566-10.888809-9.689509-16.994257"/>
-            <path d="m436 256c26.5088 0 48-21.4912 48-48s-21.4912-48-48-48-48 21.4912-48 48 21.4912 48 48 48"/>
-          </g>
-        </g>
-      </svg>
+    <!-- Official five-triangle mark -->
+    <circle class="ap-ring" cx="110" cy="180" r="64" fill="none" stroke="#0077C0" stroke-width="1.5"/>
+    <circle class="ap-pulse-slow" cx="110" cy="180" r="58" fill="#0077C0" fill-opacity="0.06" stroke="#0077C0" stroke-opacity="0.28" stroke-width="1"/>
+    <g class="ap-float" transform="translate(110 180) scale(0.60) translate(-86.25 -100.5)">
+      <path fill="#069354" d="M 50.5 11.0 L 67.0 21.0 L 43.0 45.0 Z"/>
+      <path fill="#0077C0" d="M 97.0 23.0 L 34.0 86.0 L 79.5 114.0 Z"/>
+      <path fill="#CEA012" d="M 124.0 47.0 L 114.0 135.0 L 99.0 150.0 Z"/>
+      <path fill="#F5C867" d="M 124.0 47.0 L 162.0 86.0 L 114.0 135.0 Z"/>
+      <path fill="#C74A43" d="M 10.5 113.0 L 97.0 151.5 L 82.0 166.5 Z"/>
+      <path fill="#E9574F" d="M 10.5 113.0 L 82.0 166.5 L 58.5 190.0 Z"/>
+      <path fill="#8D5CA7" d="M 153.0 127.0 L 114.0 166.0 L 141.5 183.0 Z"/>
     </g>
 
     <!-- Category badge -->
     <g transform="translate(950 36)">
-      <rect x="0" y="0" width="290" height="36" rx="18" fill="#161C24" stroke="#00AB55" stroke-width="1.5" class="ap-badge-glow"/>
-      <circle class="ap-pulse" cx="22" cy="18" r="5" fill="#5BE584"/>
+      <rect x="0" y="0" width="290" height="36" rx="18" fill="#2E2E2E" stroke="#0077C0" stroke-width="1.5" class="ap-badge-glow"/>
+      <circle class="ap-pulse" cx="22" cy="18" r="5" fill="#F5C867"/>
       <text x="36" y="23"
-            font-family="ui-sans-serif, system-ui, 'Public Sans', Inter, 'Helvetica Neue', Arial, sans-serif"
-            font-size="13" font-weight="700" letter-spacing="1.6" fill="#C8FACD">CORE · PLATFORM</text>
+            font-family="ui-sans-serif, system-ui, Inter, 'Public Sans', 'Helvetica Neue', Arial, sans-serif"
+            font-size="13" font-weight="700" letter-spacing="1.6" fill="#FFFFFF">CORE · PLATFORM</text>
     </g>
 
-    <!-- Title + tagline -->
     <text x="184" y="175"
-          font-family="ui-sans-serif, system-ui, 'Public Sans', Inter, 'Helvetica Neue', Arial, sans-serif"
+          font-family="ui-sans-serif, system-ui, Inter, 'Public Sans', 'Helvetica Neue', Arial, sans-serif"
           font-size="44" font-weight="700" fill="#FFFFFF" letter-spacing="-0.5">Anypay Core Server</text>
     <text x="184" y="218"
-          font-family="ui-sans-serif, system-ui, 'Public Sans', Inter, 'Helvetica Neue', Arial, sans-serif"
-          font-size="18" font-weight="400" fill="#919EAB">Bitcoin &amp; Stablecoin Invoice and Payments API Platform</text>
+          font-family="ui-sans-serif, system-ui, Inter, 'Public Sans', 'Helvetica Neue', Arial, sans-serif"
+          font-size="18" font-weight="400" fill="#C8C8C8">Bitcoin &amp; Stablecoin Invoice and Payments API Platform</text>
     <text x="184" y="252"
-          font-family="ui-sans-serif, system-ui, 'Public Sans', Inter, 'Helvetica Neue', Arial, sans-serif"
-          font-size="13" font-weight="600" letter-spacing="2.2" fill="#00AB55">BITCOIN &amp; STABLECOIN PAYMENTS FOR BUSINESS</text>
+          font-family="ui-sans-serif, system-ui, Inter, 'Public Sans', 'Helvetica Neue', Arial, sans-serif"
+          font-size="13" font-weight="600" letter-spacing="2.2" fill="#F5C867">BITCOIN &amp; STABLECOIN PAYMENTS FOR BUSINESS</text>
 
-    <!-- Sheen across the bottom bar -->
     <rect x="0" y="348" width="1280" height="12" fill="url(#anypay-bar)"/>
     <rect class="ap-sheen" x="0" y="348" width="280" height="12" fill="#FFFFFF" fill-opacity="0.28"/>
   </g>
