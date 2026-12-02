@@ -13,3 +13,16 @@ phantom_wallet.json
 .idea
 .vercel
 .qodo
+
+# Local database files and secrets must never be committed
+.devops/postgresql/data/
+**/postgresql/data/
+pgdata/
+.env.*
+!config.example.env
+*.key
+*.p12
+*.pfx
+jwtRS512.key*
+src/config/jwt/
+.jwt-keys/

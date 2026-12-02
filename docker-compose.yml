@@ -1,0 +1,35 @@
+# Local development services: PostGIS + RabbitMQ.
+#
+#   docker compose up -d
+#   export DATABASE_URL=postgres://anypay:anypay@127.0.0.1:5432/anypay
+#   export AMQP_URL=amqp://guest:guest@127.0.0.1:5672/
+#   npx prisma db push
+#
+# Database files live in the named volume `pgdata`, NOT in the repository.
+# Reset the database with: docker compose down -v
+services:
+  postgres:
+    image: postgis/postgis:15-3.4
+    environment:
+      POSTGRES_USER: anypay
+      POSTGRES_PASSWORD: anypay
+      POSTGRES_DB: anypay
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anypay -d anypay"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+volumes:
+  pgdata:

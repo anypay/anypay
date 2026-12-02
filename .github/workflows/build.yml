@@ -38,14 +38,21 @@ jobs:
           RABBITMQ_DEFAULT_PASS: guest
     strategy:
       matrix:
-        node-version: [18.x, 20.x]
+        node-version: [22.x]
     steps:
       - uses: actions/checkout@v4
       - name: Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-      - run: npm install -g typescript tsc
+      - name: Guard against committed secrets and database files
+        run: |
+          if git ls-files | grep -E '(^|/)(PG_VERSION|pg_hba\.conf)$|\.(key|p12|pfx)$'; then
+            echo '::error::Private keys / database files must not be committed (see .gitignore)'; exit 1
+          fi
+          if git grep -I -l -E -e '-----BEGIN ([A-Z]+ )?PRIVATE KEY-----' -- . ':!typedoc' ':!docs' ':!.github'; then
+            echo '::error::A private key is committed (listed above)'; exit 1
+          fi
       - name: install, build and test
         env:
           SKIP_E2E_PAYMENTS_TESTS: true
@@ -66,8 +73,9 @@ jobs:
           GETBLOCK_XMR_URL: ${{ secrets.GETBLOCK_XMR_URL }}
           GETBLOCK_BSV_URL: ${{ secrets.GETBLOCK_BSV_URL }}
         run: |
-          npm install
+          npm ci
           npx prisma generate
           npx prisma db push
+          npm run build
           npm test
       - uses: codecov/codecov-action@v3
