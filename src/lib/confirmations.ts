@@ -27,6 +27,7 @@ import { getConfirmation } from '@/lib/plugins'
 import moment from 'moment'
 import { registerSchema } from '@/lib/amqp'
 import prisma from '@/lib/prisma'
+import { amountPaid } from '@/lib/amount_paid'
 
 import { createAndSendWebhook } from '@/lib/webhooks'
 
@@ -118,7 +119,9 @@ export async function confirmPayment({payment, confirmation}: {payment: Payment,
       invoice: {
         uid: invoice.uid,
         // the invoice row was fetched before it was marked paid above
-        status: 'paid'
+        status: 'paid',
+        amount_paid: amountPaid({ status: 'paid', amount: invoice.amount }),
+        ...(invoice.external_id ? { external_id: invoice.external_id } : {})
       },
       confirmation: {
         hash: confirmation_hash,

@@ -127,9 +127,13 @@ export async function createDeprecated(request: AuthenticatedRequest | Request, 
 
     const payment_options = await getPaymentOptions(invoice.uid)
 
+    // invoices.currency holds the denomination (for example USD); there is no `denomination` column
     const responseInvoice = {
       amount: json['amount'],
-      currency: json['denomination'],
+      currency: json['currency'],
+      denomination_currency: json['currency'],
+      account_id: json['account_id'],
+      external_id: json['external_id'],
       status: json['status'],
       uid: json['uid'],
       uri: json['uri'],

@@ -425,6 +425,11 @@ const variables: EnvironmentVariable[] = [
     required: false
   },
   {
+    // Enables HMAC signing of webhooks; per-account secrets are derived from it (docs/WEBHOOK_SIGNING.md)
+    key: 'WEBHOOK_SIGNING_KEY',
+    required: false
+  },
+  {
     key: 'start_confirming_transactions',
     required: false,
     default: false
