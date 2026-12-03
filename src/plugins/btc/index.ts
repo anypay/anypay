@@ -42,6 +42,17 @@ import { buildOutputs, verifyOutput } from '@/lib/pay';
 import axios from 'axios';
 import { log } from '@/lib/log';
 
+function regtestRpcUrl(): string {
+  const url = new URL(String(config.get('BITCOIND_RPC_HOST')))
+  url.username = String(config.get('BITCOIND_RPC_USERNAME') || '')
+  url.password = String(config.get('BITCOIND_RPC_PASSWORD') || '')
+  return url.toString()
+}
+
+function btcNetwork() {
+  return config.get('BITCOIN_NETWORK') === 'regtest' ? bitcoin.networks.regtest : bitcoin.networks.bitcoin
+}
+
 export default class BTC extends UTXO_Plugin {
 
   currency = 'BTC'
@@ -50,7 +61,7 @@ export default class BTC extends UTXO_Plugin {
 
   decimals = 8;
 
-  providerURL = String(config.get('GETBLOCK_BTC_URL'))
+  providerURL = config.get('BITCOIN_NETWORK') === 'regtest' ? regtestRpcUrl() : String(config.get('GETBLOCK_BTC_URL'))
 
   get bitcore() {
 
@@ -72,7 +83,7 @@ export default class BTC extends UTXO_Plugin {
       if (script[0] === 'OP_1') {
         const scriptPubKey = script[1]
 
-        const address = Address.p2tr.fromPubKey(scriptPubKey)
+        const address = Address.p2tr.fromPubKey(scriptPubKey, config.get('BITCOIN_NETWORK') === 'regtest' ? 'regtest' : 'main')
 
         if (address) {
           return address.toString()
@@ -81,14 +92,8 @@ export default class BTC extends UTXO_Plugin {
         return null
       }
 
-      console.log("getTaprootAddressFromOutput script", script)
-      const address = Address.fromScriptPubKey(outputScript)
-
-      if (address) {
-        return address.toString()
-      } else {
-        return null
-      }
+      // Not taproot: the caller falls back to bitcoinjs for the configured network.
+      return null
 
     } catch(error) {
 
@@ -117,7 +122,7 @@ export default class BTC extends UTXO_Plugin {
         if (!address) {
           address = bitcoin.address.fromOutputScript(
             output.script,
-            bitcoin.networks.bitcoin
+            btcNetwork()
           );
         }
 
@@ -181,7 +186,7 @@ export default class BTC extends UTXO_Plugin {
 
     try {
 
-      bitcoin.address.toOutputScript(address, bitcoin.networks.bitcoin)
+      bitcoin.address.toOutputScript(address, btcNetwork())
 
       return true
 
@@ -220,7 +225,7 @@ export default class BTC extends UTXO_Plugin {
       const address = output.script ? 
         bitcoin.address.fromOutputScript(
           Buffer.from(output.script, 'hex'),
-          bitcoin.networks.bitcoin
+          btcNetwork()
         ) : 
         output.address;
 
@@ -231,6 +236,9 @@ export default class BTC extends UTXO_Plugin {
   }
 
   async getConfirmation(txid: string): Promise<Confirmation | null> {
+    if (config.get('BITCOIN_NETWORK') === 'regtest' && config.get('BITCOIND_RPC_HOST')) {
+      return super.getConfirmation(txid)
+    }
     try {
       const response = await axios.get(
         `https://mempool.space/api/tx/${txid}`

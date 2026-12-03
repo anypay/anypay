@@ -103,10 +103,6 @@ export async function confirmPayment({payment, confirmation}: {payment: Payment,
     }
   })
 
-  // Publish confirmation event
-  publish('payment.confirmed', payment)
-  log.info('Published payment.confirmed event')
-
   // Prepare and send webhook
   const webhookPayload: PaymentConfirmedEvent = {
     topic: 'payment.confirmed',
@@ -121,7 +117,8 @@ export async function confirmPayment({payment, confirmation}: {payment: Payment,
       },
       invoice: {
         uid: invoice.uid,
-        status: invoice.status
+        // the invoice row was fetched before it was marked paid above
+        status: 'paid'
       },
       confirmation: {
         hash: confirmation_hash,
@@ -129,6 +126,10 @@ export async function confirmPayment({payment, confirmation}: {payment: Payment,
       }
     }      
   }
+
+  // Publish the typed event; the webhook server delivers it to the invoice's webhook_url
+  await publish('payment.confirmed', webhookPayload)
+  log.info('Published payment.confirmed event')
 
   await createAndSendWebhook('payment.confirmed', webhookPayload)
   log.info('Sent confirmation webhook')

@@ -15,7 +15,9 @@ export async function broadcastTx(txhex: string): Promise<BroadcastTxResult> {
     log.info('btc.bitcoind.broadcastTx', { txhex })
 
     const response = await axios.post(config.get('BITCOIND_RPC_HOST'), {
-        method: 'send_raw_transaction',
+        jsonrpc: '1.0',
+        id: 'anypay',
+        method: 'sendrawtransaction',
         params: [txhex]
     }, {
         auth: {
@@ -31,11 +33,18 @@ export async function broadcastTx(txhex: string): Promise<BroadcastTxResult> {
         throw new Error(response.data)
     }
 
+    if (response.data.error) {
+
+        log.error('btc.bitcoind.broadcastTx.error', new Error(JSON.stringify(response.data.error)))
+
+        throw new Error(response.data.error.message || JSON.stringify(response.data.error))
+    }
+
     log.info('btc.bitcoind.broadcastTx.result', response.data)
 
     return {
         success: true,
-        txid: response.data.txid,
+        txid: response.data.result,
         result: response.data,
         txhex
     }

@@ -423,6 +423,18 @@ const variables: EnvironmentVariable[] = [
   {
     key: 'BLOCKBOOK_HTTP_URL',
     required: false
+  },
+  {
+    key: 'start_confirming_transactions',
+    required: false,
+    default: false
+  },
+  {
+    // 'main' (default) or 'regtest'. Selects the Bitcoin network the BTC plugin
+    // validates addresses and parses transactions for.
+    key: 'BITCOIN_NETWORK',
+    required: false,
+    default: 'main'
   }
 ]
 
