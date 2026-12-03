@@ -31,12 +31,22 @@ export async function setInvoiceAdditions(invoice: Invoice, additions: InvoiceAd
 
 }
 
+// Public, unauthenticated: anyone holding an invoice uid may read it, so only
+// fields that are safe to show a payer are returned.
 export async function show(request: Request, h: ResponseToolkit) {
 
   try {
 
+    const uid = request.params.uid
+
+    if (!uid) {
+
+      return h.response({ error: 'invoice not found' }).code(404)
+
+    }
+
     const invoice = await prisma.invoices.findFirst({
-      where: { uid: request.params.invoice_uid }
+      where: { uid: String(uid) }
     })
 
     if (!invoice) {
@@ -51,16 +61,16 @@ export async function show(request: Request, h: ResponseToolkit) {
 
     var response: {
       invoice: {
+        uid: string;
         currency: string;
         amount: number;
         status: string;
         createdAt: Date;
       };
       payment?: any;
-      kraken_deposits?: any;
-    
     } = {
       invoice: {
+        uid: invoice.uid,
         currency: String(invoice.currency),
         // if invoice.amount is a string, convert it to a number
         amount: parseFloat(String(invoice.amount)),
@@ -69,14 +79,21 @@ export async function show(request: Request, h: ResponseToolkit) {
       }
     }
 
-    if (payment) { response['payment'] = payment }
+    if (payment) {
 
-    response['kraken_deposits'] = await prisma.krakenDeposits.findMany({
-      where: {
-        account_id: Number(invoice.account_id),
-        txid: String(invoice.hash)
+      response['payment'] = {
+        invoice_uid: payment.invoice_uid,
+        status: payment.status,
+        date: payment.createdAt,
+        chain: payment.chain,
+        currency: payment.currency,
+        txid: payment.txid,
+        confirmation_hash: payment.confirmation_hash,
+        confirmation_date: payment.confirmation_date,
+        confirmation_height: payment.confirmation_height
       }
-    })
+
+    }
 
     return h.response(response).code(200)
 
