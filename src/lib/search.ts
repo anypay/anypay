@@ -17,6 +17,7 @@
 //==============================================================================
 
 import { accounts as Account, invoices as Invoice } from '@prisma/client'
+import { toAccountResponse, AccountResponse } from '@/lib/accounts/serialize'
 
 import { log } from '@/lib/log'
 
@@ -25,7 +26,7 @@ import prisma from '@/lib/prisma';
 
 export interface SearchResult {
   type: 'invoice' | 'account'; // invoice, account, etc
-  value: Invoice | Account;
+  value: Invoice | AccountResponse;
   where?: any; // original query
 };
 
@@ -83,7 +84,7 @@ export async function searchAccountEmail(email: string, account?: Account): Prom
   const value = await prisma.accounts.findFirst({ where })
 
   if (value) {
-    return [{ type: 'account', value, where }]
+    return [{ type: 'account', value: toAccountResponse(value), where }]
   } else {
     return []
   }
