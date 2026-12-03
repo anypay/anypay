@@ -78,32 +78,32 @@ export async function index (request: AuthenticatedRequest | Request, h: Respons
 
   const startDateCreated = request.query.start_date_created;
   const endDateCreated = request.query.end_date_created;
-  const take = request.query.limit || 100;
-  const skip = request.query.offset || 0;
-  
-  const query: Prisma.invoicesFindManyArgs = {};
-  
+  const take = parseInt(request.query.limit) || 100;
+  const skip = parseInt(request.query.offset) || 0;
+
+  const createdAt: Prisma.DateTimeFilter = {}
+
   if (startDateCreated) {
-    query.where = {
-      ...query.where,
-      createdAt: {
-        // Greater than or equal to the start date
-        gte: new Date(startDateCreated),
-      },
-    };
+    // Greater than or equal to the start date
+    createdAt.gte = new Date(startDateCreated)
   }
-  
+
   if (endDateCreated) {
-    query.where = {
-      ...query.where,
-      createdAt: {
-        // Less than the end date
-        lt: new Date(endDateCreated),
-      },
-    };
+    // Less than the end date
+    createdAt.lt = new Date(endDateCreated)
   }
+
+  const where: Prisma.invoicesWhereInput = {
+    // Only ever list the authenticated account's own invoices
+    account_id: (request as AuthenticatedRequest).account.id
+  }
+
+  if (startDateCreated || endDateCreated) {
+    where.createdAt = createdAt
+  }
+
   const invoices = await prisma.invoices.findMany({
-    where: query.where,
+    where,
     take,
     skip
   })
