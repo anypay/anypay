@@ -106,6 +106,8 @@ export async function create (request: Request | AuthenticatedRequest, h: Respon
 
 }
 
+const PUBLIC_LATEST_PAYMENTS_LIMIT = 10
+
 export async function showPublic (request: Request | AuthenticatedRequest, h: ResponseToolkit) {
 
   try {
@@ -116,11 +118,11 @@ export async function showPublic (request: Request | AuthenticatedRequest, h: Re
       }
     })
 
-    if (!account) {
+    if (!account && /^\d+$/.test(String(request.params.id))) {
 
       account = await prisma.accounts.findFirst({
         where: {
-          id: request.params.id
+          id: parseInt(request.params.id)
         }
       })
     }
@@ -137,30 +139,37 @@ export async function showPublic (request: Request | AuthenticatedRequest, h: Re
     
     })
 
-    const payments = await prisma.invoices.findMany({
+    const paymentsLast30Days = await prisma.invoices.count({
       where: {
         account_id: account.id,
         status: 'paid',
         createdAt: {
           gte: moment().subtract(1, 'month').toDate()
         }
-      },
-
-      orderBy: {
-        createdAt: 'desc'
       }
-    
     })
 
+    // Public endpoint: expose only non-sensitive fields of recent payments
     let latest = await prisma.invoices.findMany({
       where: {
         account_id: account.id,
         status: 'paid'
       },
 
+      select: {
+        amount: true,
+        currency: true,
+        status: true,
+        createdAt: true,
+        paidAt: true,
+        completed_at: true
+      },
+
       orderBy: {
         createdAt: 'desc'
-      }
+      },
+
+      take: PUBLIC_LATEST_PAYMENTS_LIMIT
     })
 
     return {
@@ -176,7 +185,7 @@ export async function showPublic (request: Request | AuthenticatedRequest, h: Re
         return !!coin && !coin.unavailable
       }).map(a => a.currency),
       payments: {
-        last_30_days: payments.length,
+        last_30_days: paymentsLast30Days,
         latest: latest
       }
 
