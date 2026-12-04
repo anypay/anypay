@@ -150,7 +150,8 @@ export class WebhookServer {
                     if (invoice.webhook_url) {
 
                         await webhook.sendWebhook({
-                            url: invoice.webhook_url
+                            url: invoice.webhook_url,
+                            account_id: invoice.account_id
                         })
 
                     }

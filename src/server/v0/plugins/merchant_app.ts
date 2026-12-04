@@ -5,6 +5,8 @@ import { Server } from '@hapi/hapi'
 
 import { v0, failAction } from '@/server/handlers'
 
+import { deriveAccountSecret, SIGNATURE_HEADER } from '@/lib/webhook_signature'
+
 export async function register(server: Server) {
 
   server.route({
@@ -91,6 +93,9 @@ export async function register(server: Server) {
           invoice: Joi.object({
             amount: Joi.number().required(),
             currency: Joi.string().required(),
+            denomination_currency: Joi.string().required(),
+            account_id: Joi.number().required(),
+            external_id: Joi.string().optional().allow(null),
             status: Joi.string().required(),
             uid: Joi.string().required(),
             uri: Joi.string().required(),
@@ -438,6 +443,29 @@ export async function register(server: Server) {
         failAction
       },
     },
+  });
+
+  server.route({
+    method: 'GET',
+    path: '/webhook_secret',
+    handler: async (request, h) => {
+
+      const secret = deriveAccountSecret((request as any).account_id)
+
+      if (!secret) {
+
+        return h.response({ error: 'webhook signing is not enabled on this server' }).code(404)
+
+      }
+
+      return h.response({ secret, header: SIGNATURE_HEADER }).code(200)
+
+    },
+    options: {
+      auth: "token",
+      tags: ['api', 'webhooks'],
+      notes: 'Returns the secret used to sign this account\'s webhooks (X-Anypay-Signature). 404 when signing is not enabled.'
+    }
   });
 
   server.route({

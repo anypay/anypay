@@ -20,6 +20,8 @@ import { Webhooks as Webhook } from '@prisma/client'
 
 import axios from 'axios'
 
+import { postJSON } from '@/lib/webhook_signature'
+
 export class WebhookBuilder {
 
   record: Webhook | undefined;
@@ -53,13 +55,13 @@ export class WebhookBuilder {
 
   }
 
-  async sendWebhook({ url }: { url: string }): Promise<void> {
+  async sendWebhook({ url, account_id }: { url: string, account_id?: number | null }): Promise<void> {
 
     const payload = await this.buildPayload()
 
     try {
 
-      const result = await axios.post(url, payload)
+      const result = await postJSON(axios, url, payload, account_id)
 
       if (result.status !== 200) {
         throw new Error(`Unexpected status code: ${result.status}`)

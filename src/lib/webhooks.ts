@@ -26,6 +26,10 @@ import {
 
 import axios from 'axios'
 
+import { postJSON } from '@/lib/webhook_signature'
+
+import { amountPaid } from '@/lib/amount_paid'
+
 import {
   Webhooks as Webhook,
   WebhookAttempts as WebhookAttempt,
@@ -165,7 +169,7 @@ export async function sendWebhook(webhook: Webhook) {
 
     try {
 
-      let resp = await axios.post(webhook.url, webhook.payload)
+      let resp = await postJSON(axios, webhook.url, webhook.payload, webhook.account_id)
 
       let response_code = resp.status; 
 
@@ -249,6 +253,8 @@ export async function sendWebhookForInvoice(invoiceUid: string, type: string = '
   })
 
   const payload = JSON.parse(JSON.stringify(invoice))
+
+  payload.amount_paid = payload.invoice_amount_paid = amountPaid(invoice)
 
   let webhook = await prisma.webhooks.findFirst({
     where: { invoice_uid: invoice.uid }
@@ -374,9 +380,11 @@ export async function attemptWebhook(webhook: Webhook): Promise<WebhookAttempt> 
 
   let json = JSON.parse(JSON.stringify(invoice))
 
+  json.amount_paid = json.invoice_amount_paid = amountPaid(invoice)
+
   try {
 
-    const resp = await axios.post(String(webhook.url), json);
+    const resp = await postJSON(axios, String(webhook.url), json, webhook.account_id || invoice.account_id);
 
     const response_code = resp.status;
     const response_body = typeof resp.data !== 'string' ? JSON.stringify(resp.data) : resp.data;
