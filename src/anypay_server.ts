@@ -108,11 +108,12 @@ export class AnypayServer {
       
     }
   
-    start() {
+    async start() {
 
       this.webhook_server.start()
 
-      this.http_api_server.start()
+      // The websocket server attaches to the HTTP listener, so it must exist first
+      await this.http_api_server.start()
 
       this.websocket_server = buildServer({ listener: this.http_api_server.server!.listener })
 

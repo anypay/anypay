@@ -8,3 +8,8 @@ phantom_wallet.json
 .jwt-keys
 *.key
 .env.*
+dist/
+coverage/
+typedoc/
+.devops/
+fly.toml
