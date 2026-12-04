@@ -2,7 +2,7 @@ import { expect, server, createAccount, newInvoice, v0AuthRequest, authRequest }
 
 import prisma from '@/lib/prisma'
 
-import { secureUid } from '@/lib/uid'
+import { secureUid, INVOICE_UID_LENGTH } from '@/lib/uid'
 
 const SENSITIVE = [
   'email', 'notes', 'metadata', 'memo', 'webhook_url', 'account_id', 'access_token', 'secret',
@@ -181,13 +181,19 @@ describe('public invoice endpoints expose only payment details', () => {
 
 describe('invoice uids', () => {
 
-  it('are 22 character alphanumeric strings from a secure generator', async () => {
+  it(`are ${INVOICE_UID_LENGTH} character alphanumeric strings from a secure generator`, async () => {
 
     const account = await createAccount()
 
     const invoice = await newInvoice({ account })
 
-    expect(invoice.uid).to.match(/^[A-Za-z0-9]{22}$/)
+    expect(invoice.uid).to.match(new RegExp(`^[A-Za-z0-9]{${INVOICE_UID_LENGTH}}$`))
+
+  })
+
+  it('leave password-reset uids at the full 22 character default', () => {
+
+    expect(secureUid()).to.match(/^[A-Za-z0-9]{22}$/)
 
   })
 
