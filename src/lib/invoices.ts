@@ -35,7 +35,7 @@ import {
 
 import { computeInvoiceURI } from '@/lib/uri'
 
-import * as shortid from 'shortid';
+import { secureUid } from '@/lib/uid';
 
 import { createPaymentOptions } from '@/lib/invoice'
 
@@ -148,7 +148,7 @@ interface CreateInvoice {
 
 export async function createInvoice(params: CreateInvoice): Promise<Invoice> {
 
-  const uid = shortid.generate();
+  const uid = secureUid();
 
   var { redirect_url, account, amount, currency } = params
 

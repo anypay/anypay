@@ -5,6 +5,7 @@ import { v1, failAction } from '@/server/handlers'
 import * as routes from '@/server/routes'
 
 import * as Joi from 'joi'
+import { OPTIONAL_MERCHANT_AUTH } from '@/lib/public_invoice'
 
 export async function attachV1Routes(server: Server) {
 
@@ -261,9 +262,15 @@ export async function attachV1Routes(server: Server) {
     uri: Joi.string().required(),
     createdAt: Joi.date().iso().required(),
     expiresAt: Joi.date().iso().allow(null),
-    payment_options: Joi.array().items(PaymentOptionSchema).required(),
-    notes: Joi.array().items(Joi.string()).required()
-  }).label('Invoice');
+    denomination: Joi.string().optional(),
+    amount_paid: Joi.string().optional(),
+    paidAt: Joi.date().iso().allow(null),
+    hash: Joi.string().optional(),
+    redirect_url: Joi.string().optional(),
+    payment_options: Joi.array().items(PaymentOptionSchema).optional(),
+    // only present for the merchant that owns the invoice
+    notes: Joi.array().optional()
+  }).unknown(true).label('Invoice');
 
   const InvoiceResponseSchema = Joi.object({
     invoice: InvoiceSchema.required()
@@ -273,6 +280,7 @@ export async function attachV1Routes(server: Server) {
     method: 'GET',
     path: '/v1/api/invoices/{uid}',
     options: {
+      auth: OPTIONAL_MERCHANT_AUTH,
       tags: ['v1', 'invoices'],
       validate: {
         params: Joi.object({

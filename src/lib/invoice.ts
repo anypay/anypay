@@ -31,7 +31,7 @@ import {convert} from '@/lib/prices';
 
 import {getCoin} from '@/lib/coins';
 
-import * as shortid from 'shortid'
+import { secureUid } from '@/lib/uid'
 
 import { computeInvoiceURI } from '@/lib/uri';
 
@@ -59,7 +59,7 @@ export async function createEmptyInvoice(app_id: number, options: EmptyInvoiceOp
 
   var { uid, currency, amount, webhook_url, memo, secret, metadata, redirect_url, fee_rate_level } = options
 
-  uid = !!uid ? uid : shortid.generate();
+  uid = !!uid ? uid : secureUid();
 
   const app = await prisma.apps.findFirstOrThrow({
     where: {

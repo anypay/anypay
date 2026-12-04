@@ -10,6 +10,8 @@ import {
 } from '@prisma/client'
 import AuthenticatedRequest from '@/server/auth/AuthenticatedRequest';
 import prisma from '@/lib/prisma';
+import { getPaymentOptions as getInvoicePaymentOptions } from '@/lib/invoices'
+import { toPublicInvoice, isInvoiceOwner } from '@/lib/public_invoice'
 
 interface InvoiceAdditions {
   webhook_url?: string;
@@ -60,23 +62,33 @@ export async function show(request: Request, h: ResponseToolkit) {
     })
 
     var response: {
-      invoice: {
-        uid: string;
-        currency: string;
-        amount: number;
-        status: string;
-        createdAt: Date;
-      };
+      invoice: any;
       payment?: any;
     } = {
-      invoice: {
-        uid: invoice.uid,
-        currency: String(invoice.currency),
-        // if invoice.amount is a string, convert it to a number
-        amount: parseFloat(String(invoice.amount)),
-        status: invoice.status,
-        createdAt: invoice.createdAt
-      }
+      invoice: toPublicInvoice(invoice)
+    }
+
+    try {
+
+      response.invoice.payment_options = await getInvoicePaymentOptions(invoice.uid)
+
+    } catch(error: any) {
+
+      log.error('api.v1.invoices.show.payment_options', error)
+
+    }
+
+    if (isInvoiceOwner(request, invoice)) {
+
+      // The merchant that owns the invoice sees the full record (never secrets or headers)
+      const full: any = JSON.parse(JSON.stringify(invoice))
+
+      for (const field of ['id', 'secret', 'headers', 'app_id', 'dollar_amount', 'webhook_url']) { delete full[field] }
+
+      response.invoice = Object.assign(full, response.invoice, {
+        notes: await prisma.invoice_notes.findMany({ where: { invoice_uid: invoice.uid } })
+      })
+
     }
 
     if (payment) {
