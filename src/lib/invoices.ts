@@ -35,7 +35,7 @@ import {
 
 import { computeInvoiceURI } from '@/lib/uri'
 
-import { secureUid } from '@/lib/uid';
+import { secureUid, INVOICE_UID_LENGTH } from '@/lib/uid';
 
 import { createPaymentOptions } from '@/lib/invoice'
 
@@ -148,7 +148,7 @@ interface CreateInvoice {
 
 export async function createInvoice(params: CreateInvoice): Promise<Invoice> {
 
-  const uid = secureUid();
+  const uid = secureUid(INVOICE_UID_LENGTH);
 
   var { redirect_url, account, amount, currency } = params
 
