@@ -17,7 +17,7 @@
 //==============================================================================
 const bcrypt = require('bcryptjs');
 
-import shortid = require('shortid');
+import { secureUid } from '@/lib/uid';
 //import { config } from './config'
 
 //import  { ses } from './email'
@@ -112,7 +112,7 @@ function createPasswordReset(email: string): Promise<PasswordReset> {
   return prisma.password_resets.create({
     data: {
       email,
-      uid: shortid.generate(),
+      uid: secureUid(),
       createdAt: new Date(),
       updatedAt: new Date()
     }
