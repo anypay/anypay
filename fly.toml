@@ -18,6 +18,8 @@ primary_region = "lhr"   # next to the Postgres database (eu-west-2)
   BLOCKCHAIR_BROADCAST_PROVIDER_BTC_ENABLED = "false"
   NOWNODES_ENABLED = "false"
   LOKI_ENABLED = "false"
+  # Verify the Supabase Postgres certificate (Sequelize; Prisma uses the system store)
+  DATABASE_SSL_CA_PATH = "/usr/src/app/src/config/supabase/prod-ca-2021.crt"
 
 # The server runs long-lived work (price cron, confirmations, refunds, AMQP,
 # websockets), so exactly one machine stays up.

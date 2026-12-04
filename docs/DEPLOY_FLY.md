@@ -18,7 +18,11 @@ HTTP listener, so `wss://api.anypayx.com` works on port 443).
 
 `DATABASE_URL`, `AMQP_URL`, `ANYPAY_AMQP_URL`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`
 (`scripts/generate-jwt-keys.sh`), `WEBHOOK_SIGNING_KEY`, `PRICES_JWT_SECRET`, `PROMETHEUS_PASSWORD`,
-`DATABASE_SSL_REJECT_UNAUTHORIZED` / `DATABASE_SSL_CA_PATH` (Postgres TLS, see `src/lib/database.ts`).
+`DATABASE_URL` ends in `sslmode=require&sslaccept=strict`.
+
+Postgres TLS is verified: the Supabase root CA (`src/config/supabase/prod-ca-2021.crt`, "Supabase Root 2021 CA",
+valid to 2031) is in the image's system trust store for Prisma, and `DATABASE_SSL_CA_PATH` (fly.toml) points
+Sequelize at it. `DATABASE_SSL_REJECT_UNAUTHORIZED=false` exists only as an escape hatch.
 
 Features that need exchange, AWS or paid third-party keys (Kraken, Firebase, BlockCypher, GetBlock,
 Infura, NowNodes, ...) stay unconfigured and therefore off.

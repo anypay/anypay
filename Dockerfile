@@ -7,6 +7,11 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends openssl ca-certificates rabbitmq-server \
  && rm -rf /var/lib/apt/lists/*
 
+# Trust the Supabase Postgres root CA system-wide so Prisma can verify the
+# database certificate (DATABASE_URL uses sslaccept=strict).
+COPY src/config/supabase/prod-ca-2021.crt /usr/local/share/ca-certificates/supabase-root-2021.crt
+RUN update-ca-certificates
+
 WORKDIR /usr/src/app
 
 COPY package.json package-lock.json ./
