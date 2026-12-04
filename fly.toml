@@ -1,0 +1,40 @@
+# Fly.io app for https://api.anypayx.com (see docs/DEPLOY_FLY.md).
+# Secrets (DATABASE_URL, AMQP_URL, JWT keys, WEBHOOK_SIGNING_KEY, ...) are set with
+# `fly secrets set`, never in this file.
+app = "anypay-api"
+primary_region = "lhr"   # next to the Postgres database (eu-west-2)
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  HOST = "0.0.0.0"
+  PORT = "5200"
+  API_BASE = "https://api.anypayx.com"
+  DOMAIN = "anypayx.com"
+  start_confirming_transactions = "true"
+  CHAIN_SO_BROADCAST_PROVIDER_ENABLED = "false"
+  BLOCKCHAIR_BROADCAST_PROVIDER_BTC_ENABLED = "false"
+  NOWNODES_ENABLED = "false"
+  LOKI_ENABLED = "false"
+
+# The server runs long-lived work (price cron, confirmations, refunds, AMQP,
+# websockets), so exactly one machine stays up.
+[http_service]
+  internal_port = 5200
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "60s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/v1/api/system/coins"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
