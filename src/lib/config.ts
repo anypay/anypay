@@ -423,6 +423,34 @@ const variables: EnvironmentVariable[] = [
   {
     key: 'BLOCKBOOK_HTTP_URL',
     required: false
+  },
+  {
+    // Enables HMAC signing of webhooks; per-account secrets are derived from it (docs/WEBHOOK_SIGNING.md)
+    key: 'WEBHOOK_SIGNING_KEY',
+    required: false
+  },
+  {
+    key: 'start_confirming_transactions',
+    required: false,
+    default: false
+  },
+  {
+    // PEM bundle used to verify the Postgres server certificate in production
+    // (default: the bundled AWS RDS us-east-1 CA)
+    key: 'DATABASE_SSL_CA_PATH',
+    required: false
+  },
+  {
+    // 'false' keeps TLS but skips server certificate verification in production
+    key: 'DATABASE_SSL_REJECT_UNAUTHORIZED',
+    required: false
+  },
+  {
+    // 'main' (default) or 'regtest'. Selects the Bitcoin network the BTC plugin
+    // validates addresses and parses transactions for.
+    key: 'BITCOIN_NETWORK',
+    required: false,
+    default: 'main'
   }
 ]
 

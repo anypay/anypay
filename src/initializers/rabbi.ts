@@ -26,4 +26,8 @@ export default async function initialize() {
 
   await channel.assertExchange(exchange, 'direct')
 
+  // rabbi actors publish actor.started / actor.heartbeat to this exchange;
+  // when it is missing RabbitMQ closes the channel and every consumer dies.
+  await channel.assertExchange('rabbi', 'direct')
+
 }

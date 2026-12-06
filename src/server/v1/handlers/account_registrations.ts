@@ -5,6 +5,7 @@ import { ensureAccessToken } from '@/lib/access_tokens'
 import AuthenticatedRequest from '@/server/auth/AuthenticatedRequest'
 import { Request, ResponseToolkit } from '@hapi/hapi'
 import { generateAccountToken } from '@/lib/jwt'
+import { toAccountResponse } from '@/lib/accounts/serialize'
 
 export async function create(request: AuthenticatedRequest | Request, h: ResponseToolkit) {
 
@@ -25,7 +26,7 @@ export async function create(request: AuthenticatedRequest | Request, h: Respons
 
   return h.response({
 
-    user: account,
+    user: toAccountResponse(account),
 
     accessToken: jwt
 

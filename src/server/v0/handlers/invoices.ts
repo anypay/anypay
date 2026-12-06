@@ -17,6 +17,8 @@ import { Request, ResponseToolkit } from '@hapi/hapi';
 import { badRequest } from '@hapi/boom';
 import prisma from '@/lib/prisma';
 
+import { toPublicInvoice, isInvoiceOwner } from '@/lib/public_invoice'
+
 export async function cancel(request: AuthenticatedRequest | Request, h: ResponseToolkit) {
 
   let where: {
@@ -78,32 +80,32 @@ export async function index (request: AuthenticatedRequest | Request, h: Respons
 
   const startDateCreated = request.query.start_date_created;
   const endDateCreated = request.query.end_date_created;
-  const take = request.query.limit || 100;
-  const skip = request.query.offset || 0;
-  
-  const query: Prisma.invoicesFindManyArgs = {};
-  
+  const take = parseInt(request.query.limit) || 100;
+  const skip = parseInt(request.query.offset) || 0;
+
+  const createdAt: Prisma.DateTimeFilter = {}
+
   if (startDateCreated) {
-    query.where = {
-      ...query.where,
-      createdAt: {
-        // Greater than or equal to the start date
-        gte: new Date(startDateCreated),
-      },
-    };
+    // Greater than or equal to the start date
+    createdAt.gte = new Date(startDateCreated)
   }
-  
+
   if (endDateCreated) {
-    query.where = {
-      ...query.where,
-      createdAt: {
-        // Less than the end date
-        lt: new Date(endDateCreated),
-      },
-    };
+    // Less than the end date
+    createdAt.lt = new Date(endDateCreated)
   }
+
+  const where: Prisma.invoicesWhereInput = {
+    // Only ever list the authenticated account's own invoices
+    account_id: (request as AuthenticatedRequest).account.id
+  }
+
+  if (startDateCreated || endDateCreated) {
+    where.createdAt = createdAt
+  }
+
   const invoices = await prisma.invoices.findMany({
-    where: query.where,
+    where,
     take,
     skip
   })
@@ -127,9 +129,13 @@ export async function createDeprecated(request: AuthenticatedRequest | Request, 
 
     const payment_options = await getPaymentOptions(invoice.uid)
 
+    // invoices.currency holds the denomination (for example USD); there is no `denomination` column
     const responseInvoice = {
       amount: json['amount'],
-      currency: json['denomination'],
+      currency: json['currency'],
+      denomination_currency: json['currency'],
+      account_id: json['account_id'],
+      external_id: json['external_id'],
       status: json['status'],
       uid: json['uid'],
       uri: json['uri'],
@@ -257,6 +263,15 @@ export async function showDeprecated(request: Request | AuthenticatedRequest, h:
 
     let payment_options = await getPaymentOptions(invoice.uid)
 
+    if (!isInvoiceOwner(request, invoice)) {
+
+      // Public: only what a payer needs to pay the invoice
+      const pub = toPublicInvoice(invoice, payment_options)
+
+      return Object.assign({ invoice: pub, payment_options }, pub)
+
+    }
+
     let notes = await prisma.invoice_notes.findMany({
       where: {
         invoice_uid: invoice.uid
@@ -305,11 +320,13 @@ export async function show(request: Request | AuthenticatedRequest, h: ResponseT
 
       const payment_options = await getPaymentOptions(invoice.uid)
 
-      const notes = await prisma.invoice_notes.findMany({
+      const owner = isInvoiceOwner(request, invoice)
+
+      const notes = owner ? await prisma.invoice_notes.findMany({
         where: {
           invoice_uid: invoice.uid
         }
-      })
+      }) : []
 
       const responseInvoice: any = {
         // if invoice.amount is a string, convert it to a number
@@ -322,6 +339,9 @@ export async function show(request: Request | AuthenticatedRequest, h: ResponseT
         expiresAt: invoice.expiry
       }
 
+      // Public callers (payers, plugins verifying a payment) get payment details only.
+      Object.assign(responseInvoice, toPublicInvoice(invoice))
+
       if (invoice.hash) {
         responseInvoice['hash'] = invoice.hash
       }
@@ -331,7 +351,16 @@ export async function show(request: Request | AuthenticatedRequest, h: ResponseT
       }
 
       responseInvoice['payment_options'] = payment_options
-      responseInvoice['notes'] = notes
+      if (owner) {
+        // The merchant that owns the invoice sees the full record
+        const full = sanitizeInvoice(invoice)
+
+        for (const key of Object.keys(full)) {
+          if (!(key in responseInvoice)) { responseInvoice[key] = full[key] }
+        }
+
+        responseInvoice['notes'] = notes
+      }
 
       const response: {
         invoice: any,
@@ -343,7 +372,7 @@ export async function show(request: Request | AuthenticatedRequest, h: ResponseT
 
       if (invoice.hash) {
 
-        let payment = prisma.payments.findFirst({
+        let payment = await prisma.payments.findFirst({
           where: {
             invoice_uid: invoice.uid
           }
@@ -351,7 +380,7 @@ export async function show(request: Request | AuthenticatedRequest, h: ResponseT
 
         if (payment) {
 
-          const { chain, currency, txid, txhex, confirmation_hash, confirmation_date, confirmation_height, status, createdAt, invoice_uid, block_explorer_url } = JSON.parse(JSON.stringify(payment))
+          const { chain, currency, txid, confirmation_hash, confirmation_date, confirmation_height, status, createdAt, invoice_uid, block_explorer_url } = JSON.parse(JSON.stringify(payment))
 
           response['payment'] = {
             invoice_uid,
@@ -360,7 +389,6 @@ export async function show(request: Request | AuthenticatedRequest, h: ResponseT
             chain,
             currency,
             txid,
-            txhex,
             confirmation_hash,
             confirmation_date,
             confirmation_height,
