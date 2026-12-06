@@ -150,7 +150,7 @@
     "hapi-sentry": "^4.0.0",
     "hapi-swagger": "^17.2.1",
     "hex2dec": "^1.1.2",
-    "joi": "^17.6.0",
+    "joi": "^17.13.9",
     "jsonwebtoken": "^8.5.1",
     "kraken-api": "^1.0.1",
     "litecore-lib": "^0.13.22",
