@@ -35,6 +35,8 @@ import * as AuthBearer from 'hapi-auth-bearer-token'
 
 import { log } from '@/lib/log';
 
+import { OPTIONAL_MERCHANT_AUTH } from '@/lib/public_invoice'
+
 import { getHistogram } from '@/lib/prometheus'
 
 import * as auth from '@/server/auth' 
@@ -423,6 +425,7 @@ async function NewServer(): Promise<Hapi.Server> {
     path: "/invoices/{invoice_id}",
     handler: v0.Invoices.showDeprecated,
     options: {
+      auth: OPTIONAL_MERCHANT_AUTH,
       tags: ['api', 'v0'],
       validate: {
         params: UidParamsSchema,
@@ -436,6 +439,7 @@ async function NewServer(): Promise<Hapi.Server> {
     path: "/api/v1/invoices/{invoice_id}",
     handler: v0.Invoices.show,
     options: {
+      auth: OPTIONAL_MERCHANT_AUTH,
       tags: ['api', 'invoices'],
       validate: {
         params: UidParamsSchema,

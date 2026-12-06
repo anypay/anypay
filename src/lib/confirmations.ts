@@ -27,6 +27,7 @@ import { getConfirmation } from '@/lib/plugins'
 import moment from 'moment'
 import { registerSchema } from '@/lib/amqp'
 import prisma from '@/lib/prisma'
+import { amountPaid } from '@/lib/amount_paid'
 
 import { createAndSendWebhook } from '@/lib/webhooks'
 
@@ -103,10 +104,6 @@ export async function confirmPayment({payment, confirmation}: {payment: Payment,
     }
   })
 
-  // Publish confirmation event
-  publish('payment.confirmed', payment)
-  log.info('Published payment.confirmed event')
-
   // Prepare and send webhook
   const webhookPayload: PaymentConfirmedEvent = {
     topic: 'payment.confirmed',
@@ -121,7 +118,10 @@ export async function confirmPayment({payment, confirmation}: {payment: Payment,
       },
       invoice: {
         uid: invoice.uid,
-        status: invoice.status
+        // the invoice row was fetched before it was marked paid above
+        status: 'paid',
+        amount_paid: amountPaid({ status: 'paid', amount: invoice.amount }),
+        ...(invoice.external_id ? { external_id: invoice.external_id } : {})
       },
       confirmation: {
         hash: confirmation_hash,
@@ -129,6 +129,10 @@ export async function confirmPayment({payment, confirmation}: {payment: Payment,
       }
     }      
   }
+
+  // Publish the typed event; the webhook server delivers it to the invoice's webhook_url
+  await publish('payment.confirmed', webhookPayload)
+  log.info('Published payment.confirmed event')
 
   await createAndSendWebhook('payment.confirmed', webhookPayload)
   log.info('Sent confirmation webhook')

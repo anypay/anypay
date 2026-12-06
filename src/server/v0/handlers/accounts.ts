@@ -10,6 +10,7 @@ import prisma from '@/lib/prisma';
 import { badRequest } from '@hapi/boom';
 
 import AuthenticatedRequest from '@/server/auth/AuthenticatedRequest';
+import { toAccountResponse } from '@/lib/accounts/serialize'
 
 
 export async function update(request: AuthenticatedRequest | Request, h: ResponseToolkit) {
@@ -22,7 +23,7 @@ export async function update(request: AuthenticatedRequest | Request, h: Respons
 
       success: true,
 
-      account
+      account: toAccountResponse(account)
 
     }
 
@@ -94,7 +95,7 @@ export async function create (request: Request | AuthenticatedRequest, h: Respon
 
     }
     
-    return account;
+    return toAccountResponse(account);
 
   } catch(error: any) {
 

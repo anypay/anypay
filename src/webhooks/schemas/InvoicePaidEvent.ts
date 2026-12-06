@@ -18,6 +18,7 @@
 
 import { z } from 'zod'
 import prisma from '@/lib/prisma'
+import { amountPaid } from '@/lib/amount_paid'
 
 const InvoicePaidEvent = z.object({
     topic: z.string().regex(/invoice.paid/),
@@ -27,6 +28,8 @@ const InvoicePaidEvent = z.object({
       invoice: z.object({
         uid: z.string(),
         status: z.string().regex(/paid/),
+        external_id: z.string().optional(),
+        amount_paid: z.string().optional(),
       }),
       payment: z.object({
         chain: z.string(),
@@ -70,6 +73,7 @@ export async function build(params: {
             invoice: {
                 uid: params.invoice_uid,
                 status: invoice.status,
+                amount_paid: amountPaid(invoice)
             },
             payment: {
                 chain: String(payment.chain),
@@ -80,6 +84,9 @@ export async function build(params: {
         }
     }
 
+    if (invoice.external_id) {
+        event.payload.invoice.external_id = invoice.external_id
+    }
     if (invoice.account_id) {
         event.payload.account_id = invoice.account_id
     }

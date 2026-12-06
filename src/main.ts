@@ -48,7 +48,7 @@ import { initialize } from './initializers'
 
   try {
 
-    anypayServer.start()
+    await anypayServer.start()
 
     console.log("Anypay server started 3")
 

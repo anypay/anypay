@@ -16,13 +16,23 @@
 */
 //==============================================================================
 
-import { prices } from '@/lib';
+import { prices, log } from '@/lib';
 
 export default async function initialize() {
 
   await prices.setAllCryptoPrices()
 
-  await prices.setAllFiatPrices()
+  try {
+
+    await prices.setAllFiatPrices()
+
+  } catch(error: any) {
+
+    // Fiat rates come from data.fixer.io and need ANYPAY_FIXER_ACCESS_KEY.
+    // Without it the server must still start (local development, regtest).
+    log.info('prices.fiat.initialize.failed', { message: error?.message })
+
+  }
 
 }
 

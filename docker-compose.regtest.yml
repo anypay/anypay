@@ -1,0 +1,20 @@
+# Local Bitcoin regtest node for running the server end to end (see docs/REGTEST.md).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.regtest.yml up -d
+#
+# Throwaway credentials, bound to 127.0.0.1 only. Never reuse them anywhere real.
+services:
+  bitcoind:
+    image: bitcoin/bitcoin:29.0
+    command:
+      - -regtest=1
+      - -server=1
+      - -txindex=1
+      - -fallbackfee=0.0002
+      - -rpcuser=anypay
+      - -rpcpassword=regtest
+      - -rpcbind=0.0.0.0
+      - -rpcallowip=0.0.0.0/0
+      - -rpcport=18443
+    ports:
+      - "127.0.0.1:18443:18443"

@@ -16,33 +16,41 @@
 */
 //==============================================================================
 
-import { expect, newInvoice, account } from '@/test/utils'
+import { expect, newInvoice, account, spy } from '@/test/utils'
 
-import { attemptWebhook, findWebhook, listForAccount, webhookForInvoice } from '@/lib/webhooks'
+import { attemptWebhook, createWebhookForInvoice, findWebhook, listForAccount, webhookForInvoice } from '@/lib/webhooks'
+
+import axios from 'axios'
+
+import prisma from '@/lib/prisma'
 
 describe('lib/webhooks', () => {
 
-  it('#webhookForInvoice should return the webhook for an invoice', async () => {
-
-    try {
+  // createInvoice() starts webhook creation without awaiting it, so create it
+  // here explicitly (idempotent) before reading it back.
+  async function newInvoiceWithWebhook() {
 
     const invoice = await newInvoice({ account })
+
+    await createWebhookForInvoice(invoice)
+
+    return invoice
+
+  }
+
+  it('#webhookForInvoice should return the webhook for an invoice', async () => {
+
+    const invoice = await newInvoiceWithWebhook()
 
     const webhook = await webhookForInvoice(invoice)
 
     expect(webhook).to.be.not.equal(null)
 
-
-    } catch(error) {
-
-      throw error
-    }
-
   })
 
   it('#findWebhook should return the webhook by invoice_uid', async () => {
 
-    const invoice = await newInvoice({ account })
+    const invoice = await newInvoiceWithWebhook()
 
     const webhook = await findWebhook({ invoice_uid: invoice.uid })
 
@@ -60,11 +68,24 @@ describe('lib/webhooks', () => {
 
   it('#attemptWebhook should attempt to send a webhook', async () => {
 
-    const invoice = await newInvoice({ account })
+    // Don't send a real HTTP request from the test suite
+    spy.on(axios, 'post', async () => ({ status: 200, data: { ok: true } }))
+
+    const invoice = await newInvoiceWithWebhook()
 
     const webhook = await findWebhook({ invoice_uid: invoice.uid })
 
-    await attemptWebhook(webhook)
+    const attempt = await attemptWebhook(webhook)
+
+    expect(axios.post).to.have.been.called.once
+
+    expect(axios.post).to.have.been.called.with(webhook.url)
+
+    expect(attempt.response_code).to.be.equal(200)
+
+    const updated = await prisma.webhooks.findFirstOrThrow({ where: { id: webhook.id } })
+
+    expect(updated.status).to.be.equal('success')
 
   })
 
