@@ -80,7 +80,7 @@
     "@anypay/client": "^0.8.0",
     "@anypay/simple-wallet": "^0.6.6",
     "@anypay/blockbook": "1.0.0",
-    "@anypay/walletbot": "^0.9.1",
+    "@anypay/walletbot": "^1.10.1",
     "@aws-sdk/client-s3": "^3.540.0",
     "@aws-sdk/client-ses": "^3.540.0",
     "@cmdcode/tapscript": "^1.5.3",
