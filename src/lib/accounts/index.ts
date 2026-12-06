@@ -25,19 +25,62 @@ export async function findByEmail(email: string): Promise<Account | null> {
 
 }
 
+// Fields an account holder may change through the account update API.
+// Everything else (credentials, admin flags, billing and ambassador settings,
+// ids and timestamps) is managed by the server and ignored if sent.
+export const UPDATABLE_ACCOUNT_FIELDS = [
+  'business_name',
+  'physical_address',
+  'latitude',
+  'longitude',
+  'image_url',
+  'website_url',
+  'city',
+  'state',
+  'country',
+  'description',
+  'google_place_id',
+  'denomination',
+  'webhook_url',
+  'watch_address_webhook_url',
+  'tipjar_enabled',
+  'allow_cashback_amount'
+] as const
+
 export async function updateAccount(account: Account, payload: any): Promise<Account> {
 
-  let updateAttrs: any = Object.assign(payload, {});
-  
-  await prisma.accounts.update({
-    where: { id: account.id },
-    data: updateAttrs
-  
-  })
+  const updateAttrs: Record<string, any> = {}
+
+  for (const field of UPDATABLE_ACCOUNT_FIELDS) {
+
+    if (payload && Object.prototype.hasOwnProperty.call(payload, field)) {
+
+      updateAttrs[field] = payload[field]
+
+    }
+
+  }
+
+  const ignored = Object.keys(payload || {}).filter(key => !(UPDATABLE_ACCOUNT_FIELDS as readonly string[]).includes(key))
+
+  if (ignored.length > 0) {
+
+    log.info('account.update.ignored_fields', { account_id: account.id, fields: ignored })
+
+  }
+
+  if (Object.keys(updateAttrs).length > 0) {
+
+    await prisma.accounts.update({
+      where: { id: account.id },
+      data: updateAttrs
+    })
+
+  }
 
   const updatedAccount = await prisma.accounts.findFirstOrThrow({ where: { id: account.id }});
 
-  log.info('account.updated', updatedAccount)
+  log.info('account.updated', { account_id: account.id, fields: Object.keys(updateAttrs) })
 
   return updatedAccount
 
