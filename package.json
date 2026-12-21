@@ -143,7 +143,7 @@
     "fcm-node": "^1.5.2",
     "filepay": "^2.2.12",
     "geoip-lite": "^1.4.2",
-    "handlebars": "^4.1.0",
+    "handlebars": "^4.7.10",
     "hapi-auth-bearer-token": "^8.0.0",
     "hapi-boom-decorators": "^4.1.2",
     "hapi-k8s-health": "^1.1.1",
